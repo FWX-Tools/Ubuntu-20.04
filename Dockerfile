@@ -8,25 +8,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
     ca-certificates \
     iproute2 \
-    iputils-ping \
     net-tools \
     dnsutils \
     nano \
     vim-tiny \
-    htop \
     procps \
-    lsof \
     unzip \
     tar \
     gzip \
+    socat \
     && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /var/run/sshd /root/.ssh && chmod 700 /root/.ssh
-
-# default password (akan ditimpa ROOT_PASSWORD saat runtime)
 RUN echo 'root:changeme' | chpasswd
-
-# izinkan login root via password
 RUN sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config \
     && sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config \
     && sed -i 's/^#\?UsePAM.*/UsePAM no/' /etc/ssh/sshd_config
