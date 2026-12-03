@@ -32,6 +32,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     dnsutils \
     netcat-openbsd \
     openssh-client \
+    openssh-server \
     gnupg \
     build-essential \
     pkg-config \
