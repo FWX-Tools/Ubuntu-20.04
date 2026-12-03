@@ -1,20 +1,39 @@
-#!/bin/bash
-set -e
 
-# Railway ngasih PORT random, kalau nggak ada default 8080
-export PORT=${PORT:-8080}
+#!/usr/bin/env bash
+set -Eeuo pipefail
 
-# Set password root dari env
-if [ -n "$ROOT_PASSWORD" ]; then
-    echo "root:${ROOT_PASSWORD}" | chpasswd
+log() {
+    printf '[INIT] %s\n' "$*"
+}
+
+log "Starting Railway Linux Environment"
+
+# Create workspace
+mkdir -p /data/projects
+mkdir -p /data/scripts
+mkdir -p /data/backups
+
+# Check volume permission
+if [[ ! -w /data ]]; then
+    echo "[ERROR] /data is not writable."
+    echo "[ERROR] Check Railway Volume mount."
+    exit 1
 fi
 
-# Pastikan host key SSH ada
-ssh-keygen -A
-mkdir -p /var/run/sshd
+# System information
+log "Ubuntu: $(. /etc/os-release && echo "$PRETTY_NAME")"
+log "Architecture: $(uname -m)"
 
-# Jalanin SSH di port 22
-/usr/sbin/sshd -D -e -p 22 &
+# Installed tools
+log "Node.js: $(node --version)"
+log "NPM: $(npm --version)"
+log "Python: $(python3 --version 2>&1)"
+log "Git: $(git --version)"
+log "TMUX: $(tmux -V)"
 
-# Forward port $PORT ke 22 pakai socat
-exec socat TCP-LISTEN:${PORT},fork,reuseaddr TCP:127.0.0.1:22
+log "Workspace: /data"
+log "Initialization completed."
+
+# Railway SSH is used for administration.
+# No public SSH daemon is started.
+exec sleep infinity
